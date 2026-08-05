@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SafeOffline - Local Password Vault</title>
+    <title>Safe Offline - 離線守密 (Local Password Vault)</title>
+    <meta name="description" content="純本地加密的離線密碼保險箱。數據零上雲，只存在你瀏覽器的 localStorage。">
     <style>
         :root {
             --bg-color: #0b0f19;
@@ -13,6 +14,7 @@
             --text-main: #f8fafc;
             --text-sub: #94a3b8;
             --border-color: #1e293b;
+            --danger-color: #ef4444;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -26,11 +28,6 @@
         .container {
             max-width: 600px;
             width: 100%;
-        }
-        header {
-            text-align: center;
-            margin-bottom: 20px;
-            position: relative;
         }
         .lang-switch {
             text-align: right;
@@ -52,10 +49,14 @@
             color: var(--accent-color);
             font-weight: bold;
         }
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
         .logo {
             display: inline-block;
             background: var(--accent-color);
-            color: #000;
+            color: #0b0f19;
             font-weight: 900;
             font-size: 1.5rem;
             padding: 8px 14px;
@@ -72,6 +73,10 @@
             border: 1px solid var(--border-color);
             margin-bottom: 20px;
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .notice-card {
+            border-left: 4px solid var(--accent-color);
+            background: rgba(56, 189, 248, 0.05);
         }
         input, button {
             width: 100%;
@@ -102,21 +107,29 @@
             padding: 12px 0;
         }
         .item:last-child { border-bottom: none; }
-        .notice { color: var(--text-sub); font-size: 0.85em; text-align: center; }
+        .notice-text { color: var(--text-sub); font-size: 0.85em; text-align: center; }
         code { background: #0b0f19; padding: 2px 6px; border-radius: 4px; color: var(--accent-color); }
+        ul.notice-list {
+            padding-left: 20px;
+            font-size: 0.85rem;
+            color: var(--text-sub);
+            margin: 8px 0 0 0;
+            line-height: 1.5;
+        }
+        ul.notice-list li { margin-bottom: 6px; }
     </style>
 </head>
 <body>
     <div class="container">
         <!-- 語言切換按鈕 -->
         <div class="lang-switch">
-            <button class="lang-btn" id="btn-zh" onclick="setLanguage('zh')">中文</button>
+            <button class="lang-btn" id="btn-zh" onclick="setLanguage('zh')">繁體中文</button>
             <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">English</button>
         </div>
 
         <header>
             <div class="logo">SO</div>
-            <h1>SafeOffline</h1>
+            <h1>Safe Offline</h1>
             <p class="slogan" data-i18n="slogan"></p>
         </header>
         
@@ -149,27 +162,41 @@
             </div>
         </div>
 
-        <p class="notice" data-i18n="footerNotice"></p>
+        <!-- ISO / AIGP 合規與安全聲明區塊 -->
+        <div class="card notice-card">
+            <h4 style="margin:0;" data-i18n="noticeTitle"></h4>
+            <ul class="notice-list">
+                <li data-i18n="noticePoint1"></li>
+                <li data-i18n="noticePoint2"></li>
+                <li data-i18n="noticePoint3"></li>
+            </ul>
+        </div>
+
+        <p class="notice-text" data-i18n="footerNotice"></p>
     </div>
 
     <script>
         // 雙語字典
         const i18n = {
             zh: {
-                slogan: "守護離線數據的最後一道閘",
+                slogan: "離線守密 ‧ 守護本地數據的最後一道閘",
                 unlockTitle: "解鎖保險箱",
                 masterKeyPlaceholder: "輸入主密碼（請務必牢記，遺失無法復原）",
-                unlockBtn: "解鎖 SafeOffline",
+                unlockBtn: "解鎖 Safe Offline",
                 addTitle: "新增憑證",
                 siteNamePlaceholder: "網站 / 服務名稱 (例如: Google)",
                 siteUserPlaceholder: "帳號 / Email",
                 sitePassPlaceholder: "密碼",
                 siteUrlPlaceholder: "連結 (選填)",
-                addBtn: "安全鎖入 SafeOffline",
-                listTitle: "已儲存密碼",
+                addBtn: "安全鎖入 Safe Offline",
+                listTitle: "已儲存憑證",
                 emptyList: "你的離線保險箱目前是空的，新增第一組密碼吧。",
                 backupTitle: "資料管理",
                 exportBtn: "匯出加密 JSON 備份檔",
+                noticeTitle: "🔒 安全與合規聲明 (Privacy & Governance Notice)",
+                noticePoint1: "零知識架構 (Zero-Knowledge)：數據採 AES-GCM-256 原生加密，僅儲存於本地瀏覽器 (localStorage)，伺服器零收集、零傳輸。",
+                noticePoint2: "責任與復原 (Accountability)：無「忘記密碼」功能。主密碼為唯一解密金鑰，遺失將無法復原，請務必妥善保管並定期匯出備份。",
+                noticePoint3: "終端安全 (Endpoint Security)：請確保使用環境與裝置之安全，防範惡意瀏覽器擴充功能或木馬程式擷取資料。",
                 footerNotice: "純本地 AES-GCM 加密，資料零上雲。",
                 passLabel: "密碼：",
                 linkText: "[開啟連結]",
@@ -179,10 +206,10 @@
                 alertNoDataExport: "尚無可匯出的資料！"
             },
             en: {
-                slogan: "Your Ultimate Guard for Offline Data",
+                slogan: "Safe Offline · Your Ultimate Guard for Local Data",
                 unlockTitle: "Unlock Vault",
                 masterKeyPlaceholder: "Enter Master Password (Cannot be recovered if lost)",
-                unlockBtn: "Unlock SafeOffline",
+                unlockBtn: "Unlock Safe Offline",
                 addTitle: "Add New Credential",
                 siteNamePlaceholder: "Service / Website Name (e.g. Google)",
                 siteUserPlaceholder: "Username / Email",
@@ -193,6 +220,10 @@
                 emptyList: "Your local vault is currently empty. Add your first login credential.",
                 backupTitle: "Data Management",
                 exportBtn: "Export Encrypted JSON Backup",
+                noticeTitle: "🔒 Governance & Security Notice",
+                noticePoint1: "Zero-Knowledge Architecture: Data is encrypted locally via AES-GCM-256 and stored exclusively in your browser (localStorage). Zero cloud transmission.",
+                noticePoint2: "Accountability & Recovery: No password reset functionality exists. Your Master Password is the sole key; if lost, data cannot be recovered. Please backup regularly.",
+                noticePoint3: "Endpoint Responsibility: Ensure your device and browser environment are secure against malicious extensions or malware.",
                 footerNotice: "Pure Local AES-GCM Encryption. Zero Cloud Data.",
                 passLabel: "Password: ",
                 linkText: "[Open Link]",
@@ -210,23 +241,19 @@
             currentLang = lang;
             localStorage.setItem('safe_offline_lang', lang);
             
-            // 更新按鈕高亮
             document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
             document.getElementById('btn-en').classList.toggle('active', lang === 'en');
             
-            // 更新文字內容
             document.querySelectorAll('[data-i18n]').forEach(el => {
                 const key = el.getAttribute('data-i18n');
                 if (i18n[lang][key]) el.textContent = i18n[lang][key];
             });
 
-            // 更新 Input Placeholder
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
                 const key = el.getAttribute('data-i18n-placeholder');
                 if (i18n[lang][key]) el.placeholder = i18n[lang][key];
             });
 
-            // 重新渲染清單（確保動態生成的文字也切換語言）
             if (window.vaultData) renderList();
         }
 
@@ -321,7 +348,7 @@
             const t = i18n[currentLang];
 
             if (window.vaultData.length === 0) {
-                container.innerHTML = `<p class="notice">${t.emptyList}</p>`;
+                container.innerHTML = `<p class="notice-text">${t.emptyList}</p>`;
                 return;
             }
             window.vaultData.forEach(item => {
