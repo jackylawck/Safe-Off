@@ -89,6 +89,11 @@
             box-sizing: border-box;
             font-size: 0.95rem;
         }
+        input[type="file"] {
+            padding: 8px;
+            background: var(--card-bg);
+            cursor: pointer;
+        }
         input:focus {
             outline: none;
             border-color: var(--accent-color);
@@ -156,9 +161,16 @@
                 <div id="pass-list"></div>
             </div>
 
+            <!-- 資料管理：備份與還原 -->
             <div class="card">
                 <h3 data-i18n="backupTitle"></h3>
-                <button class="primary-btn" onclick="exportData()" data-i18n="exportBtn"></button>
+                <button class="primary-btn" onclick="exportData()" data-i18n="exportBtn" style="margin-bottom: 15px;"></button>
+                
+                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
+                
+                <h4 style="margin: 0 0 8px 0;" data-i18n="importTitle"></h4>
+                <input type="file" id="import-file" accept=".json">
+                <button class="primary-btn" onclick="importData()" data-i18n="importBtn"></button>
             </div>
         </div>
 
@@ -191,8 +203,10 @@
                 addBtn: "安全鎖入 Safe Offline",
                 listTitle: "已儲存憑證",
                 emptyList: "你的離線保險箱目前是空的，新增第一組密碼吧。",
-                backupTitle: "資料管理",
+                backupTitle: "資料管理 (備份與還原)",
                 exportBtn: "匯出加密 JSON 備份檔",
+                importTitle: "還原舊 JSON 備份檔",
+                importBtn: "匯入並覆蓋本地資料",
                 noticeTitle: "🔒 安全與合規聲明 (Privacy & Governance Notice)",
                 noticePoint1: "零知識架構 (Zero-Knowledge)：數據採 AES-GCM-256 原生加密，僅儲存於本地瀏覽器 (localStorage)，伺服器零收集、零傳輸。",
                 noticePoint2: "責任與復原 (Accountability)：無「忘記密碼」功能。主密碼為唯一解密金鑰，遺失將無法復原，請務必妥善保管並定期匯出備份。",
@@ -203,7 +217,10 @@
                 alertEmptyPass: "請輸入主密碼！",
                 alertWrongPass: "主密碼錯誤或數據已被損毀！",
                 alertFillRequired: "請填寫服務名稱與密碼！",
-                alertNoDataExport: "尚無可匯出的資料！"
+                alertNoDataExport: "尚無可匯出的資料！",
+                alertSelectFile: "請先選擇要匯入的 JSON 備份檔案！",
+                alertImportConfirm: "匯入將會覆蓋當前瀏覽器中的所有資料，確定要繼續嗎？",
+                alertImportSuccess: "資料還原成功！"
             },
             en: {
                 slogan: "Safe Offline · Your Ultimate Guard for Local Data",
@@ -218,8 +235,10 @@
                 addBtn: "Securely Save to Vault",
                 listTitle: "Saved Credentials",
                 emptyList: "Your local vault is currently empty. Add your first login credential.",
-                backupTitle: "Data Management",
+                backupTitle: "Data Management (Backup & Restore)",
                 exportBtn: "Export Encrypted JSON Backup",
+                importTitle: "Restore Existing JSON Backup",
+                importBtn: "Import & Overwrite Local Data",
                 noticeTitle: "🔒 Governance & Security Notice",
                 noticePoint1: "Zero-Knowledge Architecture: Data is encrypted locally via AES-GCM-256 and stored exclusively in your browser (localStorage). Zero cloud transmission.",
                 noticePoint2: "Accountability & Recovery: No password reset functionality exists. Your Master Password is the sole key; if lost, data cannot be recovered. Please backup regularly.",
@@ -230,7 +249,10 @@
                 alertEmptyPass: "Please enter your master password!",
                 alertWrongPass: "Incorrect master password or corrupted data!",
                 alertFillRequired: "Please enter both service name and password!",
-                alertNoDataExport: "No data available to export!"
+                alertNoDataExport: "No data available to export!",
+                alertSelectFile: "Please select a JSON backup file first!",
+                alertImportConfirm: "Importing will overwrite all existing local data in your browser. Are you sure?",
+                alertImportSuccess: "Data successfully restored!"
             }
         };
 
@@ -371,6 +393,37 @@
             a.href = url;
             a.download = `SafeOffline_Backup_${new Date().toISOString().slice(0,10)}.json`;
             a.click();
+        }
+
+        // 匯入舊 JSON 功能
+        function importData() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+            const t = i18n[currentLang];
+
+            if (!file) return alert(t.alertSelectFile);
+
+            if (!confirm(t.alertImportConfirm)) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const content = e.target.result;
+                    // 驗證輸入的格式是否能正確以目前的主密碼解密
+                    const parsed = JSON.parse(content);
+                    const decrypted = await decryptData(parsed, currentKey);
+                    
+                    // 解密成功後，更新本地數據與記憶體
+                    window.vaultData = decrypted;
+                    localStorage.setItem('safe_offline_data', content);
+                    renderList();
+                    alert(t.alertImportSuccess);
+                    fileInput.value = ''; // 清空選擇
+                } catch (err) {
+                    alert(t.alertWrongPass);
+                }
+            };
+            reader.readAsText(file);
         }
 
         // 初始化預設語言
