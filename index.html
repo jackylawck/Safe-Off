@@ -137,6 +137,16 @@
             <h1>Safe Offline</h1>
             <p class="slogan" data-i18n="slogan"></p>
         </header>
+
+        <!-- ISO / AIGP 合規與安全聲明區塊（置頂於驗證區前） -->
+        <div class="card notice-card">
+            <h4 style="margin:0;" data-i18n="noticeTitle"></h4>
+            <ul class="notice-list">
+                <li data-i18n="noticePoint1"></li>
+                <li data-i18n="noticePoint2"></li>
+                <li data-i18n="noticePoint3"></li>
+            </ul>
+        </div>
         
         <!-- 主密碼驗證區 -->
         <div class="card" id="auth-card">
@@ -172,16 +182,6 @@
                 <input type="file" id="import-file" accept=".json">
                 <button class="primary-btn" onclick="importData()" data-i18n="importBtn"></button>
             </div>
-        </div>
-
-        <!-- ISO / AIGP 合規與安全聲明區塊 -->
-        <div class="card notice-card">
-            <h4 style="margin:0;" data-i18n="noticeTitle"></h4>
-            <ul class="notice-list">
-                <li data-i18n="noticePoint1"></li>
-                <li data-i18n="noticePoint2"></li>
-                <li data-i18n="noticePoint3"></li>
-            </ul>
         </div>
 
         <p class="notice-text" data-i18n="footerNotice"></p>
@@ -395,7 +395,6 @@
             a.click();
         }
 
-        // 匯入舊 JSON 功能
         function importData() {
             const fileInput = document.getElementById('import-file');
             const file = fileInput.files[0];
@@ -409,16 +408,14 @@
             reader.onload = async function(e) {
                 try {
                     const content = e.target.result;
-                    // 驗證輸入的格式是否能正確以目前的主密碼解密
                     const parsed = JSON.parse(content);
                     const decrypted = await decryptData(parsed, currentKey);
                     
-                    // 解密成功後，更新本地數據與記憶體
                     window.vaultData = decrypted;
                     localStorage.setItem('safe_offline_data', content);
                     renderList();
                     alert(t.alertImportSuccess);
-                    fileInput.value = ''; // 清空選擇
+                    fileInput.value = '';
                 } catch (err) {
                     alert(t.alertWrongPass);
                 }
