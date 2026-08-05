@@ -3,8 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Safe Offline - 離線守密 (Local Password Vault)</title>
+    <title>Safe Offline - 離線守密</title>
     <meta name="description" content="純本地加密的離線密碼保險箱。數據零上雲，只存在你瀏覽器的 localStorage。">
+    
+    <!-- PWA 標籤與全新圖示設定 -->
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
+    
+    <meta name="theme-color" content="#0b0f19">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Safe Offline">
+    
     <style>
         :root {
             --bg-color: #0b0f19;
@@ -15,6 +26,7 @@
             --text-sub: #94a3b8;
             --border-color: #1e293b;
             --danger-color: #ef4444;
+            --success-color: #10b981;
         }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -25,121 +37,64 @@
             display: flex;
             justify-content: center;
         }
-        .container {
-            max-width: 600px;
-            width: 100%;
-        }
-        .lang-switch {
-            text-align: right;
-            margin-bottom: 10px;
-        }
+        .container { max-width: 650px; width: 100%; }
+        .lang-switch { text-align: right; margin-bottom: 10px; }
         .lang-btn {
-            background: transparent;
-            border: 1px solid var(--border-color);
-            color: var(--text-sub);
-            padding: 4px 10px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            width: auto;
-            display: inline-block;
+            background: transparent; border: 1px solid var(--border-color); color: var(--text-sub);
+            padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.85rem;
         }
-        .lang-btn.active {
-            border-color: var(--accent-color);
-            color: var(--accent-color);
-            font-weight: bold;
-        }
-        header {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        .logo {
-            display: inline-block;
-            background: var(--accent-color);
-            color: #0b0f19;
-            font-weight: 900;
-            font-size: 1.5rem;
-            padding: 8px 14px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-        }
+        .lang-btn.active { border-color: var(--accent-color); color: var(--accent-color); font-weight: bold; }
+        header { text-align: center; margin-bottom: 25px; position: relative; }
         h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.5px; }
-        .slogan { color: var(--text-sub); font-size: 0.95rem; margin-top: 6px; font-weight: 500; }
+        .slogan { color: var(--text-sub); font-size: 0.95rem; margin-top: 8px; font-weight: 500; }
         
-        .card {
-            background: var(--card-bg);
-            padding: 24px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            margin-bottom: 20px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-        }
-        .notice-card {
-            border-left: 4px solid var(--accent-color);
-            background: rgba(56, 189, 248, 0.05);
-        }
-        input, button {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            background: #0b0f19;
-            color: #fff;
-            box-sizing: border-box;
-            font-size: 0.95rem;
-        }
-        input[type="file"] {
-            padding: 8px;
-            background: var(--card-bg);
-            cursor: pointer;
-        }
-        input:focus {
-            outline: none;
-            border-color: var(--accent-color);
-        }
-        button.primary-btn {
-            background: var(--accent-color);
-            color: #0b0f19;
-            font-weight: 600;
-            cursor: pointer;
-            border: none;
-            transition: background 0.2s;
-        }
+        .status-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .status-text { color: var(--success-color); font-weight: bold; font-size: 0.9rem; }
+        .lock-btn { background: transparent; border: 1px solid var(--danger-color); color: var(--danger-color); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
+        .lock-btn:hover { background: var(--danger-color); color: #fff; }
+
+        .card { background: var(--card-bg); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+        .notice-card { border-left: 4px solid var(--accent-color); background: rgba(56, 189, 248, 0.05); }
+        
+        input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border-color); background: #0b0f19; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
+        input[type="file"] { padding: 8px; background: var(--card-bg); cursor: pointer; }
+        input:focus { outline: none; border-color: var(--accent-color); }
+        
+        button.primary-btn { background: var(--accent-color); color: #0b0f19; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
         button.primary-btn:hover { background: var(--accent-hover); color: #fff; }
-        .item {
-            border-bottom: 1px solid var(--border-color);
-            padding: 12px 0;
-        }
+        button.secondary-btn { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); font-weight: 600; cursor: pointer; transition: 0.2s; }
+        button.secondary-btn:hover { background: var(--accent-color); color: #0b0f19; }
+        
+        .flex-row { display: flex; gap: 10px; }
+        
+        .item { border-bottom: 1px solid var(--border-color); padding: 15px 0; display: flex; flex-direction: column; gap: 8px; }
         .item:last-child { border-bottom: none; }
+        .item-header { display: flex; justify-content: space-between; align-items: center; }
+        .item-actions button { width: auto; padding: 4px 10px; margin: 0; font-size: 0.8rem; border-radius: 4px; border: 1px solid var(--border-color); background: #0b0f19; color: var(--text-main); cursor: pointer; }
+        .item-actions button:hover { border-color: var(--accent-color); color: var(--accent-color); }
+        .btn-danger:hover { border-color: var(--danger-color) !important; color: var(--danger-color) !important; }
+        
         .notice-text { color: var(--text-sub); font-size: 0.85em; text-align: center; }
-        code { background: #0b0f19; padding: 2px 6px; border-radius: 4px; color: var(--accent-color); }
-        ul.notice-list {
-            padding-left: 20px;
-            font-size: 0.85rem;
-            color: var(--text-sub);
-            margin: 8px 0 0 0;
-            line-height: 1.5;
-        }
+        ul.notice-list { padding-left: 20px; font-size: 0.85rem; color: var(--text-sub); margin: 8px 0 0 0; line-height: 1.5; }
         ul.notice-list li { margin-bottom: 6px; }
+
+        #toast { position: fixed; bottom: -50px; left: 50%; transform: translateX(-50%); background: var(--accent-color); color: #0b0f19; padding: 10px 20px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; transition: bottom 0.3s ease; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        #toast.show { bottom: 20px; }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- 語言切換按鈕 -->
         <div class="lang-switch">
             <button class="lang-btn" id="btn-zh" onclick="setLanguage('zh')">繁體中文</button>
             <button class="lang-btn" id="btn-en" onclick="setLanguage('en')">English</button>
         </div>
 
         <header>
-            <div class="logo">SO</div>
-            <h1>Safe Offline</h1>
+            <h1>🔒 Safe Offline</h1>
             <p class="slogan" data-i18n="slogan"></p>
         </header>
 
-        <!-- ISO / AIGP 合規與安全聲明區塊（置頂於驗證區前） -->
-        <div class="card notice-card">
+        <div class="card notice-card" id="notice-section">
             <h4 style="margin:0;" data-i18n="noticeTitle"></h4>
             <ul class="notice-list">
                 <li data-i18n="noticePoint1"></li>
@@ -148,36 +103,44 @@
             </ul>
         </div>
         
-        <!-- 主密碼驗證區 -->
         <div class="card" id="auth-card">
             <h3 data-i18n="unlockTitle"></h3>
-            <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder">
-            <button class="primary-btn" onclick="unlockVault()" data-i18n="unlockBtn"></button>
+            <div style="position:relative;">
+                <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder">
+            </div>
+            <button class="primary-btn" onclick="unlockVault()" id="unlock-btn" data-i18n="unlockBtn"></button>
         </div>
 
-        <!-- 保險箱主區塊 (預設隱藏) -->
         <div id="vault-content" style="display: none;">
+            <div class="status-bar">
+                <span class="status-text" data-i18n="statusUnlocked"></span>
+                <button class="lock-btn" onclick="lockVault()" data-i18n="lockBtn"></button>
+            </div>
+
             <div class="card">
                 <h3 data-i18n="addTitle"></h3>
                 <input type="text" id="site-name" data-i18n-placeholder="siteNamePlaceholder">
                 <input type="text" id="site-user" data-i18n-placeholder="siteUserPlaceholder">
-                <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder">
+                <div class="flex-row">
+                    <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder">
+                    <button class="secondary-btn" style="width:120px;" onclick="generatePassword()" data-i18n="generateBtn"></button>
+                </div>
                 <input type="url" id="site-url" data-i18n-placeholder="siteUrlPlaceholder">
                 <button class="primary-btn" onclick="addEntry()" data-i18n="addBtn"></button>
             </div>
 
             <div class="card">
-                <h3 data-i18n="listTitle"></h3>
-                <div id="pass-list"></div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3 data-i18n="listTitle" style="margin:0;"></h3>
+                    <input type="text" id="search-input" data-i18n-placeholder="searchPlaceholder" style="width: 200px; padding: 6px 12px; margin:0;" oninput="renderList()">
+                </div>
+                <div id="pass-list" style="margin-top: 15px;"></div>
             </div>
 
-            <!-- 資料管理：備份與還原 -->
             <div class="card">
                 <h3 data-i18n="backupTitle"></h3>
                 <button class="primary-btn" onclick="exportData()" data-i18n="exportBtn" style="margin-bottom: 15px;"></button>
-                
                 <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
-                
                 <h4 style="margin: 0 0 8px 0;" data-i18n="importTitle"></h4>
                 <input type="file" id="import-file" accept=".json">
                 <button class="primary-btn" onclick="importData()" data-i18n="importBtn"></button>
@@ -187,11 +150,12 @@
         <p class="notice-text" data-i18n="footerNotice"></p>
     </div>
 
+    <div id="toast"></div>
+
     <script>
-        // 雙語字典
         const i18n = {
             zh: {
-                slogan: "離線守密 ‧ 存在你手 (Safe Offline · Yours Alone)",
+                slogan: "離線守密 ‧ 存在你手",
                 unlockTitle: "解鎖保險箱",
                 masterKeyPlaceholder: "輸入主密碼（請務必牢記，遺失無法復原）",
                 unlockBtn: "解鎖 Safe Offline",
@@ -200,96 +164,138 @@
                 siteUserPlaceholder: "帳號 / Email",
                 sitePassPlaceholder: "密碼",
                 siteUrlPlaceholder: "連結 (選填)",
+                generateBtn: "生成強密碼",
                 addBtn: "安全鎖入 Safe Offline",
                 listTitle: "已儲存憑證",
-                emptyList: "你的離線保險箱目前是空的，新增第一組密碼吧。",
+                searchPlaceholder: "搜尋網站或帳號...",
+                emptyList: "你的離線保險箱目前是空的或無搜尋結果。",
                 backupTitle: "資料管理 (備份與還原)",
                 exportBtn: "匯出加密 JSON 備份檔",
                 importTitle: "還原舊 JSON 備份檔",
                 importBtn: "匯入並覆蓋本地資料",
-                noticeTitle: "🔒 安全與合規聲明 (Privacy & Governance Notice)",
-                noticePoint1: "零知識架構 (Zero-Knowledge)：數據採 AES-GCM-256 原生加密，僅儲存於本地瀏覽器 (localStorage)，伺服器零收集、零傳輸。",
-                noticePoint2: "責任與復原 (Accountability)：無「忘記密碼」功能。主密碼為唯一解密金鑰，遺失將無法復原，請務必妥善保管並定期匯出備份。",
-                noticePoint3: "終端安全 (Endpoint Security)：請確保使用環境與裝置之安全，防範惡意瀏覽器擴充功能或木馬程式擷取資料。",
+                noticeTitle: "🔒 安全與合規聲明",
+                noticePoint1: "零知識架構：數據採 AES-GCM 原生加密，僅存於本地 (localStorage)，零上雲。",
+                noticePoint2: "責任與復原：無「忘記密碼」功能。主密碼遺失將無法復原，請定期備份。",
+                noticePoint3: "自動鎖定：為防範窺探，閒置 5 分鐘後將自動鎖定保險箱。",
                 footerNotice: "純本地 AES-GCM 加密，資料零上雲。",
-                passLabel: "密碼：",
+                statusUnlocked: "🔓 保險箱已解鎖",
+                lockBtn: "手動鎖定",
+                actionCopy: "複製",
+                actionView: "顯示",
+                actionHide: "隱藏",
+                actionDelete: "刪除",
                 linkText: "[開啟連結]",
+                toastCopied: "密碼已複製！剪貼簿將於 30 秒後清除",
+                toastAdded: "憑證已安全儲存！",
+                toastDeleted: "憑證已刪除！",
+                toastLocked: "因閒置逾時，保險箱已自動鎖定",
                 alertEmptyPass: "請輸入主密碼！",
                 alertWrongPass: "主密碼錯誤或數據已被損毀！",
                 alertFillRequired: "請填寫服務名稱與密碼！",
-                alertNoDataExport: "尚無可匯出的資料！",
-                alertSelectFile: "請先選擇要匯入的 JSON 備份檔案！",
-                alertImportConfirm: "匯入將會覆蓋當前瀏覽器中的所有資料，確定要繼續嗎？",
-                alertImportSuccess: "資料還原成功！"
+                alertVerifyExport: "請輸入當前主密碼以驗證匯出：",
+                alertSelectFile: "請先選擇要匯入的備份檔案！",
+                alertImportConfirm: "⚠️ 警告：匯入將會覆蓋當前所有資料，確定要繼續嗎？",
+                alertDeleteConfirm: "確定要永久刪除此憑證嗎？"
             },
             en: {
                 slogan: "Safe Offline · Yours Alone",
                 unlockTitle: "Unlock Vault",
-                masterKeyPlaceholder: "Enter Master Password (Cannot be recovered if lost)",
+                masterKeyPlaceholder: "Enter Master Password (Cannot be recovered)",
                 unlockBtn: "Unlock Safe Offline",
-                addTitle: "Add New Credential",
+                addTitle: "Add Credential",
                 siteNamePlaceholder: "Service / Website Name (e.g. Google)",
                 siteUserPlaceholder: "Username / Email",
                 sitePassPlaceholder: "Password",
                 siteUrlPlaceholder: "URL (Optional)",
+                generateBtn: "Gen Password",
                 addBtn: "Securely Save to Vault",
                 listTitle: "Saved Credentials",
-                emptyList: "Your local vault is currently empty. Add your first login credential.",
-                backupTitle: "Data Management (Backup & Restore)",
-                exportBtn: "Export Encrypted JSON Backup",
-                importTitle: "Restore Existing JSON Backup",
-                importBtn: "Import & Overwrite Local Data",
-                noticeTitle: "🔒 Governance & Security Notice",
-                noticePoint1: "Zero-Knowledge Architecture: Data is encrypted locally via AES-GCM-256 and stored exclusively in your browser (localStorage). Zero cloud transmission.",
-                noticePoint2: "Accountability & Recovery: No password reset functionality exists. Your Master Password is the sole key; if lost, data cannot be recovered. Please backup regularly.",
-                noticePoint3: "Endpoint Responsibility: Ensure your device and browser environment are secure against malicious extensions or malware.",
+                searchPlaceholder: "Search site or user...",
+                emptyList: "Your vault is empty or no search results.",
+                backupTitle: "Data Management",
+                exportBtn: "Export Encrypted Backup",
+                importTitle: "Restore JSON Backup",
+                importBtn: "Import & Overwrite",
+                noticeTitle: "🔒 Governance & Security",
+                noticePoint1: "Zero-Knowledge: Local AES-GCM encryption only. Zero cloud transmission.",
+                noticePoint2: "Accountability: No password reset. Master Password loss is permanent. Backup often.",
+                noticePoint3: "Auto-Lock: Vault locks automatically after 5 minutes of inactivity.",
                 footerNotice: "Pure Local AES-GCM Encryption. Zero Cloud Data.",
-                passLabel: "Password: ",
+                statusUnlocked: "🔓 Vault Unlocked",
+                lockBtn: "Lock Vault",
+                actionCopy: "Copy",
+                actionView: "View",
+                actionHide: "Hide",
+                actionDelete: "Delete",
                 linkText: "[Open Link]",
-                alertEmptyPass: "Please enter your master password!",
-                alertWrongPass: "Incorrect master password or corrupted data!",
-                alertFillRequired: "Please enter both service name and password!",
-                alertNoDataExport: "No data available to export!",
-                alertSelectFile: "Please select a JSON backup file first!",
-                alertImportConfirm: "Importing will overwrite all existing local data in your browser. Are you sure?",
-                alertImportSuccess: "Data successfully restored!"
+                toastCopied: "Copied! Clipboard will clear in 30s",
+                toastAdded: "Credential securely saved!",
+                toastDeleted: "Credential deleted!",
+                toastLocked: "Vault auto-locked due to inactivity.",
+                alertEmptyPass: "Please enter master password!",
+                alertWrongPass: "Incorrect password or corrupted data!",
+                alertFillRequired: "Service name and password are required!",
+                alertVerifyExport: "Enter Master Password to verify export:",
+                alertSelectFile: "Please select a backup file!",
+                alertImportConfirm: "⚠️ WARNING: Importing overwrites all current local data. Continue?",
+                alertDeleteConfirm: "Are you sure you want to permanently delete this credential?"
             }
         };
 
         let currentLang = localStorage.getItem('safe_offline_lang') || 'zh';
         let currentKey = null;
+        let inactivityTimer;
+        const LOCK_TIMEOUT = 5 * 60 * 1000;
+
+        function t(key) { return i18n[currentLang][key]; }
+        
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
 
         function setLanguage(lang) {
             currentLang = lang;
             localStorage.setItem('safe_offline_lang', lang);
-            
             document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
             document.getElementById('btn-en').classList.toggle('active', lang === 'en');
             
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (i18n[lang][key]) el.textContent = i18n[lang][key];
-            });
+            document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.getAttribute('data-i18n')));
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-placeholder')));
+            if (currentKey) renderList();
+        }
 
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
-                const key = el.getAttribute('data-i18n-placeholder');
-                if (i18n[lang][key]) el.placeholder = i18n[lang][key];
-            });
+        function resetTimer() {
+            clearTimeout(inactivityTimer);
+            if (currentKey) {
+                inactivityTimer = setTimeout(() => {
+                    lockVault();
+                    showToast(t('toastLocked'));
+                }, LOCK_TIMEOUT);
+            }
+        }
+        window.addEventListener('mousemove', resetTimer);
+        window.addEventListener('keydown', resetTimer);
 
-            if (window.vaultData) renderList();
+        function lockVault() {
+            currentKey = null;
+            window.vaultData = [];
+            document.getElementById('master-key').value = '';
+            document.getElementById('search-input').value = '';
+            document.getElementById('auth-card').style.display = 'block';
+            document.getElementById('notice-section').style.display = 'block';
+            document.getElementById('vault-content').style.display = 'none';
+            clearTimeout(inactivityTimer);
         }
 
         async function deriveKey(password, salt) {
             const enc = new TextEncoder();
-            const keyMaterial = await crypto.subtle.importKey(
-                "raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]
-            );
+            const keyMaterial = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
             return crypto.subtle.deriveKey(
                 { name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" },
-                keyMaterial,
-                { name: "AES-GCM", length: 256 },
-                false,
-                ["encrypt", "decrypt"]
+                keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
             );
         }
 
@@ -297,15 +303,8 @@
             const salt = crypto.getRandomValues(new Uint8Array(16));
             const iv = crypto.getRandomValues(new Uint8Array(12));
             const key = await deriveKey(password, salt);
-            const enc = new TextEncoder();
-            const ciphertext = await crypto.subtle.encrypt(
-                { name: "AES-GCM", iv }, key, enc.encode(JSON.stringify(data))
-            );
-            return {
-                salt: Array.from(salt),
-                iv: Array.from(iv),
-                cipher: Array.from(new Uint8Array(ciphertext))
-            };
+            const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(data)));
+            return { salt: Array.from(salt), iv: Array.from(iv), cipher: Array.from(new Uint8Array(ciphertext)) };
         }
 
         async function decryptData(encryptedObj, password) {
@@ -313,32 +312,41 @@
             const iv = new Uint8Array(encryptedObj.iv);
             const cipher = new Uint8Array(encryptedObj.cipher);
             const key = await deriveKey(password, salt);
-            const decrypted = await crypto.subtle.decrypt(
-                { name: "AES-GCM", iv }, key, cipher
-            );
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
             return JSON.parse(new TextDecoder().decode(decrypted));
         }
 
         async function unlockVault() {
             const masterPass = document.getElementById('master-key').value;
-            if (!masterPass) return alert(i18n[currentLang].alertEmptyPass);
+            if (!masterPass) return showToast(t('alertEmptyPass'));
 
-            const storedData = localStorage.getItem('safe_offline_data');
-            if (storedData) {
-                try {
-                    const parsed = JSON.parse(storedData);
-                    window.vaultData = await decryptData(parsed, masterPass);
-                } catch (e) {
-                    return alert(i18n[currentLang].alertWrongPass);
+            document.getElementById('unlock-btn').textContent = "⌛...";
+            try {
+                const storedData = localStorage.getItem('safe_offline_data');
+                if (storedData) {
+                    window.vaultData = await decryptData(JSON.parse(storedData), masterPass);
+                } else {
+                    window.vaultData = [];
                 }
-            } else {
-                window.vaultData = [];
+                currentKey = masterPass;
+                document.getElementById('auth-card').style.display = 'none';
+                document.getElementById('notice-section').style.display = 'none';
+                document.getElementById('vault-content').style.display = 'block';
+                renderList();
+                resetTimer();
+            } catch (e) {
+                alert(t('alertWrongPass'));
             }
+            document.getElementById('unlock-btn').textContent = t('unlockBtn');
+        }
 
-            currentKey = masterPass;
-            document.getElementById('auth-card').style.display = 'none';
-            document.getElementById('vault-content').style.display = 'block';
-            renderList();
+        function generatePassword() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~|{}[]:;?><,./-=";
+            let pass = "";
+            const randomVals = new Uint32Array(16);
+            crypto.getRandomValues(randomVals);
+            for (let i = 0; i < 16; i++) pass += chars[randomVals[i] % chars.length];
+            document.getElementById('site-pass').value = pass;
         }
 
         async function addEntry() {
@@ -347,16 +355,26 @@
             const pass = document.getElementById('site-pass').value;
             const url = document.getElementById('site-url').value;
 
-            if (!site || !pass) return alert(i18n[currentLang].alertFillRequired);
+            if (!site || !pass) return alert(t('alertFillRequired'));
 
-            window.vaultData.push({ site, user, pass, url, id: Date.now() });
+            window.vaultData.unshift({ site, user, pass, url, id: Date.now() });
             await saveToStorage();
-            renderList();
             
             document.getElementById('site-name').value = '';
             document.getElementById('site-user').value = '';
             document.getElementById('site-pass').value = '';
             document.getElementById('site-url').value = '';
+            
+            renderList();
+            showToast(t('toastAdded'));
+        }
+
+        async function deleteEntry(id) {
+            if (!confirm(t('alertDeleteConfirm'))) return;
+            window.vaultData = window.vaultData.filter(item => item.id !== id);
+            await saveToStorage();
+            renderList();
+            showToast(t('toastDeleted'));
         }
 
         async function saveToStorage() {
@@ -364,66 +382,121 @@
             localStorage.setItem('safe_offline_data', JSON.stringify(encrypted));
         }
 
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast(t('toastCopied'));
+                setTimeout(() => { navigator.clipboard.writeText(''); }, 30000);
+            });
+        }
+
+        function el(tag, text, className) {
+            const e = document.createElement(tag);
+            if (text) e.textContent = text;
+            if (className) e.className = className;
+            return e;
+        }
+
         function renderList() {
+            if (!currentKey) return;
             const container = document.getElementById('pass-list');
             container.innerHTML = '';
-            const t = i18n[currentLang];
+            const searchQ = document.getElementById('search-input').value.toLowerCase();
+            
+            const filtered = window.vaultData.filter(item => 
+                item.site.toLowerCase().includes(searchQ) || 
+                item.user.toLowerCase().includes(searchQ)
+            );
 
-            if (window.vaultData.length === 0) {
-                container.innerHTML = `<p class="notice-text">${t.emptyList}</p>`;
+            if (filtered.length === 0) {
+                container.appendChild(el('p', t('emptyList'), 'notice-text'));
                 return;
             }
-            window.vaultData.forEach(item => {
-                const div = document.createElement('div');
-                div.className = 'item';
-                div.innerHTML = `
-                    <strong>${item.site}</strong> (${item.user})<br>
-                    🔑 ${t.passLabel}<code>${item.pass}</code> ${item.url ? `<a href="${item.url}" target="_blank" style="color:var(--accent-color)">${t.linkText}</a>` : ''}
-                `;
+
+            filtered.forEach(item => {
+                const div = el('div', '', 'item');
+                
+                const header = el('div', '', 'item-header');
+                const titleStr = item.user ? `${item.site} (${item.user})` : item.site;
+                const title = el('strong', titleStr);
+                header.appendChild(title);
+                if (item.url) {
+                    const link = el('a', t('linkText'));
+                    link.href = item.url; link.target = "_blank"; link.style.color = "var(--accent-color)"; link.style.fontSize = "0.85rem";
+                    header.appendChild(link);
+                }
+                
+                const actionRow = el('div', '', 'item-header');
+                actionRow.style.marginTop = "5px";
+                
+                const passDisplay = el('code', '••••••••');
+                const btnGroup = el('div', '', 'item-actions');
+                
+                const viewBtn = el('button', t('actionView'));
+                viewBtn.onclick = () => {
+                    const isMasked = passDisplay.textContent === '••••••••';
+                    passDisplay.textContent = isMasked ? item.pass : '••••••••';
+                    viewBtn.textContent = isMasked ? t('actionHide') : t('actionView');
+                };
+
+                const copyBtn = el('button', t('actionCopy'));
+                copyBtn.onclick = () => copyToClipboard(item.pass);
+                
+                const delBtn = el('button', t('actionDelete'), 'btn-danger');
+                delBtn.onclick = () => deleteEntry(item.id);
+
+                btnGroup.append(viewBtn, " ", copyBtn, " ", delBtn);
+                actionRow.append(passDisplay, btnGroup);
+                
+                div.append(header, actionRow);
                 container.appendChild(div);
             });
         }
 
         function exportData() {
+            const check = prompt(t('alertVerifyExport'));
+            if (check !== currentKey) return alert(t('alertWrongPass'));
+
             const dataStr = localStorage.getItem('safe_offline_data');
-            if (!dataStr) return alert(i18n[currentLang].alertNoDataExport);
+            if (!dataStr) return alert(t('alertNoDataExport'));
             const blob = new Blob([dataStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url;
+            a.href = URL.createObjectURL(blob);
             a.download = `SafeOffline_Backup_${new Date().toISOString().slice(0,10)}.json`;
             a.click();
         }
 
         function importData() {
             const fileInput = document.getElementById('import-file');
-            const file = fileInput.files[0];
-            const t = i18n[currentLang];
-
-            if (!file) return alert(t.alertSelectFile);
-
-            if (!confirm(t.alertImportConfirm)) return;
+            if (!fileInput.files[0]) return alert(t('alertSelectFile'));
+            if (!confirm(t('alertImportConfirm'))) return;
 
             const reader = new FileReader();
             reader.onload = async function(e) {
                 try {
-                    const content = e.target.result;
-                    const parsed = JSON.parse(content);
-                    const decrypted = await decryptData(parsed, currentKey);
-                    
-                    window.vaultData = decrypted;
-                    localStorage.setItem('safe_offline_data', content);
+                    const parsed = JSON.parse(e.target.result);
+                    window.vaultData = await decryptData(parsed, currentKey);
+                    localStorage.setItem('safe_offline_data', e.target.result);
                     renderList();
-                    alert(t.alertImportSuccess);
+                    alert(t('toastAdded'));
                     fileInput.value = '';
                 } catch (err) {
-                    alert(t.alertWrongPass);
+                    alert(t('alertWrongPass'));
                 }
             };
-            reader.readAsText(file);
+            reader.readAsText(fileInput.files[0]);
         }
 
-        // 初始化預設語言
+        // 註冊 Service Worker (PWA 支援)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(reg => {
+                    console.log('SW Registered:', reg.scope);
+                }).catch(err => {
+                    console.log('SW Registration Failed:', err);
+                });
+            });
+        }
+
         setLanguage(currentLang);
     </script>
 </body>
