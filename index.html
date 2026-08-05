@@ -6,7 +6,7 @@
     <title>Safe Offline - 離線守密</title>
     <meta name="description" content="純本地加密的離線密碼保險箱。數據零上雲，只存在你瀏覽器的 localStorage。">
     
-    <!-- PWA 標籤與全新圖示設定 -->
+    <!-- PWA 標籤與圖示設定 -->
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-512.png">
@@ -57,9 +57,35 @@
         .notice-card { border-left: 4px solid var(--accent-color); background: rgba(56, 189, 248, 0.05); }
         
         input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border-color); background: #0b0f19; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
-        input[type="file"] { padding: 8px; background: var(--card-bg); cursor: pointer; }
         input:focus { outline: none; border-color: var(--accent-color); }
         
+        /* 自訂檔案選擇按鈕樣式 */
+        .file-upload-wrapper {
+            position: relative;
+            margin: 8px 0;
+        }
+        .file-upload-wrapper input[type="file"] {
+            display: none;
+        }
+        .file-upload-label {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px dashed var(--border-color);
+            background: #0b0f19;
+            color: var(--text-sub);
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .file-upload-label:hover {
+            border-color: var(--accent-color);
+            color: var(--text-main);
+        }
+
         button.primary-btn { background: var(--accent-color); color: #0b0f19; font-weight: 600; cursor: pointer; border: none; transition: background 0.2s; }
         button.primary-btn:hover { background: var(--accent-hover); color: #fff; }
         button.secondary-btn { background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); font-weight: 600; cursor: pointer; transition: 0.2s; }
@@ -146,7 +172,10 @@
                 <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
                 
                 <h4 style="margin: 0 0 8px 0;" data-i18n="importTitle"></h4>
-                <input type="file" id="import-file" accept=".json">
+                <div class="file-upload-wrapper">
+                    <label for="import-file" class="file-upload-label" id="file-label" data-i18n="chooseFileBtn"></label>
+                    <input type="file" id="import-file" accept=".json" onchange="updateFileName()">
+                </div>
                 <button class="primary-btn" onclick="importData()" data-i18n="importBtn"></button>
             </div>
         </div>
@@ -177,6 +206,7 @@
                 changePassBtn: "🔑 修改主密碼",
                 exportBtn: "匯出加密 JSON 備份檔",
                 importTitle: "還原舊 JSON 備份檔",
+                chooseFileBtn: "📁 選擇 JSON 備份檔案",
                 importBtn: "匯入並覆蓋本地資料",
                 noticeTitle: "🔒 安全與合規聲明",
                 noticePoint1: "零知識架構：數據採 AES-GCM 原生加密，僅存於本地 (localStorage)，零上雲。",
@@ -225,6 +255,7 @@
                 changePassBtn: "🔑 Change Master Password",
                 exportBtn: "Export Encrypted Backup",
                 importTitle: "Restore JSON Backup",
+                chooseFileBtn: "📁 Select JSON Backup File",
                 importBtn: "Import & Overwrite",
                 noticeTitle: "🔒 Governance & Security",
                 noticePoint1: "Zero-Knowledge: Local AES-GCM encryption only. Zero cloud transmission.",
@@ -278,7 +309,23 @@
             
             document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.getAttribute('data-i18n')));
             document.querySelectorAll('[data-i18n-placeholder]').forEach(el => el.placeholder = t(el.getAttribute('data-i18n-placeholder')));
+            
+            // 保持選擇檔案按鈕文字的狀態
+            const fileInput = document.getElementById('import-file');
+            if (!fileInput.files[0]) {
+                document.getElementById('file-label').textContent = t('chooseFileBtn');
+            }
             if (currentKey) renderList();
+        }
+
+        function updateFileName() {
+            const fileInput = document.getElementById('import-file');
+            const fileLabel = document.getElementById('file-label');
+            if (fileInput.files[0]) {
+                fileLabel.textContent = `📄 ${fileInput.files[0].name}`;
+            } else {
+                fileLabel.textContent = t('chooseFileBtn');
+            }
         }
 
         function resetTimer() {
@@ -354,7 +401,6 @@
             document.getElementById('unlock-btn').textContent = t('unlockBtn');
         }
 
-        // 修改主密碼邏輯
         async function changeMasterPassword() {
             const newPass = prompt(t('promptNewPass'));
             if (!newPass) return;
@@ -508,6 +554,7 @@
                     renderList();
                     alert(t('toastAdded'));
                     fileInput.value = '';
+                    updateFileName();
                 } catch (err) {
                     alert(t('alertWrongPass'));
                 }
@@ -515,7 +562,6 @@
             reader.readAsText(fileInput.files[0]);
         }
 
-        // 註冊 Service Worker (PWA 支援)
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('./sw.js').then(reg => {
