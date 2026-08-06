@@ -1,4 +1,4 @@
-const CACHE_NAME = 'safe-offline-v4';
+const CACHE_NAME = 'safe-offline-v8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
