@@ -1,4 +1,4 @@
-# 🔒 Safe Offline (離線守密)
+# 🔒 Safe Offline (離線守密) v2.1
 
 > **純本地 AES-GCM 加密離線密碼保險箱 | Pure Local AES-GCM Encrypted Offline Password Vault**  
 > *離線守密 ‧ 存在你手 (Safe Offline · Yours Alone)*
@@ -7,11 +7,10 @@
 [![Security-Zero Knowledge](https://img.shields.io/badge/Security-Zero--Knowledge-10b981?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![OWASP Standard](https://img.shields.io/badge/OWASP-600k_PBKDF2-orange?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![CSP Strict](https://img.shields.io/badge/CSP-Network_Isolated-purple?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
+[![WCAG Accessibility](https://img.shields.io/badge/Accessibility-ARIA_Ready-blue?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![License-MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 [Live Demo 立即體驗](https://jackylawck.github.io/Safe-Off/) | [English](#english-documentation) | [繁體中文](#繁體中文說明)
-
-> ⚠️ **v2.0 安全架構重升級提示**：系統已將 PBKDF2 疊代次數升級至符合 OWASP 標準之 600,000 次，並實施嚴格 CSP 網絡隔離。舊版用戶請先「匯出 JSON 備份」，清空舊數據後重新建立保險箱並匯入還原。
 
 ---
 
@@ -22,29 +21,27 @@
 
 ---
 
-### ✨ 核心功能與安全升級特色
+### ✨ 核心功能與安全升級特色 (v2.1)
 - 🔒 **零知識架構 (Zero-Knowledge Architecture)**：數據於本地採 **AES-GCM-256** 原生加密，主密碼（Master Password）從不寫入任何 Storage 或遠端伺服器。
 - 🛡️ **企業級嚴格 CSP 網絡隔離 (Strict CSP Isolation)**：
-  - 封鎖所有外部連線 (`connect-src 'none'`)，杜絕任何潛在數據外洩。
-  - 移除所有內聯腳本與樣式（無 `'unsafe-inline'`），徹底阻截 XSS 攻擊。
-  - 禁用 iframe 嵌入 (`frame-ancestors 'none'`)，防範點擊劫持 (Clickjacking)。
+  - 徹底封鎖所有外部網絡連線 (`connect-src 'none'`)，杜絕任何潛在數據外洩。
+  - 移除所有內聯腳本與樣式（零 `'unsafe-inline'`），完全消除 XSS 攻擊面。
+  - 禁用 iframe 嵌入 (`frame-ancestors 'none'`)，有效防範點擊劫持 (Clickjacking)。
 - 🔑 **OWASP 2023 抗暴破標準**：PBKDF2 金鑰衍生提升至 **600,000 次疊代**，大幅增加 GPU 離線暴力破解成本。
 - 🎲 **密碼學拒絕取樣 (Rejection Sampling)**：強密碼生成演算法採用拒絕取樣機制，完全消除取模偏差 (Modulo Bias)，達致 100% 均等真隨機。
 - 📱 **PWA 漸進式 Web 應用**：支援 iOS / Android 安裝至手機主畫面，**完全斷網（飛航模式）**下亦可暢順開啟與解密。
-- 🧹 **零信任記憶體管理**：鎖定時立即清空記憶體明文，複製密碼後 30 秒自動清空剪貼簿。
+- ♿ **無障礙設計與體驗優化 (WCAG & Usability)**：完整支援鍵盤快捷操作（Enter 鍵解鎖）、解鎖視覺狀態反饋，並補齊 ARIA 標籤。
 
 ---
 
-### 🛠️ 技術架構與安全性實作
+### ⚖️ 合規與風險管治聲明 (Compliance & Governance Statement)
 
-| 領域 / 技術點 | 實作機制 |
-| :--- | :--- |
-| **金鑰衍生 (Key Derivation)** | `PBKDF2` (SHA-256, **600,000 次疊代** + 16-byte 隨機 Salt) |
-| **對稱加密 (Symmetric Encryption)**| `AES-GCM-256` (每次加密生成獨立 12-byte 隨機 IV) |
-| **網絡隔離 (Network Isolation)** | 內容安全策略 `Content-Security-Policy: connect-src 'none'` |
-| **隨機數生成 (RNG)** | `Crypto.getRandomValues()` + 拒絕取樣 (Rejection Sampling) |
-| **數據持久化 (Persistence)** | 原生 `localStorage` (僅儲存 AES-GCM 加密密文) |
-| **離線快取 (Offline PWA)** | `Service Worker (sw.js)` v5 進行 Cache-First 離線資源託管 |
+1. **數據主權與數據最小化 (Data Sovereignty & Minimization)**：
+   本系統遵循 **GDPR Art. 25 (Privacy by Design and by Default)** 原則。本應用程式不使用 Cookie、不進行追蹤統計（No Analytics）、亦不設任何遠端日誌（No Remote Logging）。使用者擁有數據的 100% 完全控制權與處分權。
+2. **責任歸屬與金鑰管理 (Accountability & Key Management)**：
+   本系統為**零知識（Zero-Knowledge）架構**，無任何後端或重置機制。使用者必須自行承擔保管主密碼（Master Password）與定期備份 JSON 加密檔之責任。若主密碼遺失，任何第三方（包括開發者）均**無法解密或復原數據**。
+3. **免責聲明 (Disclaimer of Warranty)**：
+   本專案採 **MIT 開源授權** 發布，軟體按「現狀 (As-Is)」提供，不含任何形式（明示或暗示）的擔保。開發者不對因使用本軟體所衍生之數據遺失、設備損壞或商業損失承擔任何法律責任。
 
 ---
 
@@ -59,29 +56,27 @@ In an era of increasing third-party data breaches and cloud security vulnerabili
 
 ---
 
-### ✨ Key Features & v2.0 Security Enhancements
-- 🔒 **Zero-Knowledge Architecture**: All credentials are encrypted locally via native **AES-GCM-256**.
+### ✨ Key Features & Security Enhancements (v2.1)
+- 🔒 **Zero-Knowledge Architecture**: All credentials are encrypted locally via native **AES-GCM-256**. The Master Password is never written to disk or sent to any server.
 - 🛡️ **Financial-Grade Strict CSP**:
-  - Total network isolation (`connect-src 'none'`).
-  - No inline scripts/styles (Zero `'unsafe-inline'`), eliminating XSS attack vectors.
-  - Anti-Clickjacking headers (`frame-ancestors 'none'`).
+  - Total network isolation via Content Security Policy (`connect-src 'none'`).
+  - No inline scripts or styles (Zero `'unsafe-inline'`), eliminating XSS attack vectors.
+  - Anti-Clickjacking enforcement (`frame-ancestors 'none'`).
 - 🔑 **OWASP 2023 Standard**: Key derivation powered by **PBKDF2 with 600,000 iterations**, exponentially raising GPU brute-force costs.
 - 🎲 **Cryptographic Rejection Sampling**: Password generation uses rejection sampling to eliminate modulo bias for true uniform randomness.
 - 📱 **PWA Support**: Fully installable on iOS and Android. Works 100% in **Airplane Mode**.
-- 🧹 **Zero-Trust Memory Management**: In-memory plaintext flushed immediately upon vault lock. Automatic clipboard purge after 30 seconds.
+- ♿ **Accessibility & UX**: Keyboard shortcuts (Enter key unlock), unlock visual state feedback, and complete ARIA accessibility tag support.
 
 ---
 
-### 🛠️ Technical Specifications
+### ⚖️ Compliance & Legal Disclaimer
 
-| Security Spec | Implementation |
-| :--- | :--- |
-| **Key Derivation** | `PBKDF2` via Web Crypto API (SHA-256, **600,000 iterations** + random salt) |
-| **Encryption Algorithm** | `AES-GCM-256` (12-byte random IV per entry) |
-| **Network Control** | Strict CSP Policy (`connect-src 'none'`) |
-| **Randomness** | Web Crypto API with Rejection Sampling (Zero Modulo Bias) |
-| **Persistence** | Native Browser `localStorage` (Ciphertext only) |
-| **Offline Cache** | `Service Worker (sw.js)` with Cache-First strategy |
+1. **Data Sovereignty & Privacy-by-Design**:
+   This application fully aligns with **GDPR Art. 25 (Privacy by Design & Default)**. It uses no cookies, performs zero telemetry/analytics, and maintains zero server logs. Users retain 100% data sovereignty and control.
+2. **Accountability & Zero-Knowledge Protocol**:
+   Due to the strict **Zero-Knowledge architecture**, there is no password recovery or backdoor mechanism. Users bear sole responsibility for safeguarding their Master Password and maintaining offline JSON backups. If the Master Password is lost, data recovery is **cryptographically impossible**.
+3. **Disclaimer of Liability**:
+   This software is provided "AS IS", without warranty of any kind, express or implied under the **MIT License**. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability arising from the use of this software.
 
 ---
 
