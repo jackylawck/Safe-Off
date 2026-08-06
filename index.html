@@ -26,8 +26,8 @@
 <body>
     <div class="container">
         <div class="lang-switch">
-            <button class="lang-btn" id="btn-zh">繁體中文</button>
-            <button class="lang-btn" id="btn-en">English</button>
+            <button class="lang-btn" id="btn-zh" aria-label="切換至繁體中文">繁體中文</button>
+            <button class="lang-btn" id="btn-en" aria-label="Switch to English">English</button>
         </div>
 
         <header>
@@ -47,15 +47,15 @@
         <div class="card" id="auth-card">
             <h3 data-i18n="unlockTitle"></h3>
             <div style="position:relative;">
-                <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder">
+                <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder" aria-label="主密碼輸入框">
             </div>
-            <button class="primary-btn" id="unlock-btn" data-i18n="unlockBtn"></button>
+            <button class="primary-btn" id="unlock-btn" data-i18n="unlockBtn" aria-label="解鎖保險箱"></button>
             
             <details class="reset-details">
                 <summary data-i18n="resetToggleText"></summary>
                 <div class="reset-box">
                     <p class="reset-notice" data-i18n="resetWarningText"></p>
-                    <button class="danger-btn" id="btn-reset" data-i18n="resetBtnText"></button>
+                    <button class="danger-btn" id="btn-reset" data-i18n="resetBtnText" aria-label="清空舊數據並重置"></button>
                 </div>
             </details>
         </div>
@@ -63,48 +63,48 @@
         <div id="vault-content" style="display: none;">
             <div class="status-bar">
                 <span class="status-text" data-i18n="statusUnlocked"></span>
-                <button class="lock-btn" id="btn-lock" data-i18n="lockBtn"></button>
+                <button class="lock-btn" id="btn-lock" data-i18n="lockBtn" aria-label="手動鎖定保險箱"></button>
             </div>
 
             <div class="card">
                 <h3 data-i18n="addTitle"></h3>
-                <input type="text" id="site-name" data-i18n-placeholder="siteNamePlaceholder">
-                <input type="text" id="site-user" data-i18n-placeholder="siteUserPlaceholder">
+                <input type="text" id="site-name" data-i18n-placeholder="siteNamePlaceholder" aria-label="服務名稱">
+                <input type="text" id="site-user" data-i18n-placeholder="siteUserPlaceholder" aria-label="帳號或電郵">
                 <div class="flex-row">
-                    <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder">
-                    <button class="secondary-btn" style="width:120px;" id="btn-gen-pass" data-i18n="generateBtn"></button>
+                    <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder" aria-label="密碼">
+                    <button class="secondary-btn" style="width:120px;" id="btn-gen-pass" data-i18n="generateBtn" aria-label="自動生成強密碼"></button>
                 </div>
-                <input type="url" id="site-url" data-i18n-placeholder="siteUrlPlaceholder">
-                <button class="primary-btn" id="btn-add-entry" data-i18n="addBtn"></button>
+                <input type="url" id="site-url" data-i18n-placeholder="siteUrlPlaceholder" aria-label="網站連結">
+                <button class="primary-btn" id="btn-add-entry" data-i18n="addBtn" aria-label="儲存憑證"></button>
             </div>
 
             <div class="card">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <h3 data-i18n="listTitle" style="margin:0;"></h3>
-                    <input type="text" id="search-input" data-i18n-placeholder="searchPlaceholder" style="width: 200px; padding: 6px 12px; margin:0;">
+                    <input type="text" id="search-input" data-i18n-placeholder="searchPlaceholder" style="width: 200px; padding: 6px 12px; margin:0;" aria-label="搜尋憑證">
                 </div>
                 <div id="pass-list" style="margin-top: 15px;"></div>
             </div>
 
             <div class="card">
                 <h3 data-i18n="backupTitle"></h3>
-                <button class="secondary-btn" id="btn-change-pass" data-i18n="changePassBtn" style="margin-bottom: 12px;"></button>
-                <button class="primary-btn" id="btn-export" data-i18n="exportBtn" style="margin-bottom: 15px;"></button>
+                <button class="secondary-btn" id="btn-change-pass" data-i18n="changePassBtn" style="margin-bottom: 12px;" aria-label="修改主密碼"></button>
+                <button class="primary-btn" id="btn-export" data-i18n="exportBtn" style="margin-bottom: 15px;" aria-label="匯出加密備份檔"></button>
                 
                 <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
                 
                 <h4 style="margin: 0 0 8px 0;" data-i18n="importTitle"></h4>
                 <div class="file-upload-wrapper">
                     <label for="import-file" class="file-upload-label" id="file-label" data-i18n="chooseFileBtn"></label>
-                    <input type="file" id="import-file" accept=".json">
+                    <input type="file" id="import-file" accept=".json" aria-label="選擇匯入檔案">
                 </div>
-                <button class="primary-btn" id="btn-import" data-i18n="importBtn"></button>
+                <button class="primary-btn" id="btn-import" data-i18n="importBtn" aria-label="匯入備份資料"></button>
             </div>
         </div>
 
         <p class="notice-text" data-i18n="footerNotice"></p>
     </div>
 
-    <div id="toast"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
