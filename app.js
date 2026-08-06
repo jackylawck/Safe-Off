@@ -52,7 +52,8 @@ const i18n = {
         promptNewPass: "請輸入新的主密碼：",
         promptConfirmPass: "請再次輸入新的主密碼以進行確認：",
         alertPassMismatch: "兩次輸入的新密碼不一致！",
-        alertNoDataExport: "沒有可匯出的數據！"
+        alertNoDataExport: "沒有可匯出的數據！",
+        alertCapacityLimit: "⚠️ 保險箱已達上限 (100 條項目)，請先刪除舊憑證。"
     },
     en: {
         slogan: "Safe Offline · Yours Alone",
@@ -107,7 +108,8 @@ const i18n = {
         promptNewPass: "Enter your new Master Password:",
         promptConfirmPass: "Confirm your new Master Password:",
         alertPassMismatch: "Passwords do not match!",
-        alertNoDataExport: "No data to export!"
+        alertNoDataExport: "No data to export!",
+        alertCapacityLimit: "⚠️ Vault limit reached (100 items). Please remove old credentials."
     }
 };
 
@@ -211,7 +213,10 @@ async function unlockVault() {
     const masterPass = document.getElementById('master-key').value;
     if (!masterPass) return showToast(t('alertEmptyPass'));
 
-    document.getElementById('unlock-btn').textContent = "⌛...";
+    const unlockBtn = document.getElementById('unlock-btn');
+    const authCard = document.getElementById('auth-card');
+    unlockBtn.textContent = "⌛...";
+
     try {
         const storedData = localStorage.getItem('safe_offline_data');
         if (storedData) {
@@ -220,15 +225,25 @@ async function unlockVault() {
             window.vaultData = [];
         }
         currentKey = masterPass;
-        document.getElementById('auth-card').style.display = 'none';
-        document.getElementById('notice-section').style.display = 'none';
-        document.getElementById('vault-content').style.display = 'block';
-        renderList();
-        resetTimer();
+
+        // 🟢 解鎖成功視覺回饋：卡片閃爍綠光
+        authCard.style.transition = "background 0.2s ease";
+        authCard.style.background = "rgba(16, 185, 129, 0.25)";
+        
+        setTimeout(() => {
+            authCard.style.background = "";
+            document.getElementById('auth-card').style.display = 'none';
+            document.getElementById('notice-section').style.display = 'none';
+            document.getElementById('vault-content').style.display = 'block';
+            renderList();
+            resetTimer();
+        }, 250);
+
     } catch (e) {
         alert(t('alertWrongPass'));
+        document.getElementById('master-key').value = ''; // 錯誤時自動重置輸入框
     }
-    document.getElementById('unlock-btn').textContent = t('unlockBtn');
+    unlockBtn.textContent = t('unlockBtn');
 }
 
 async function changeMasterPassword() {
@@ -245,6 +260,7 @@ async function changeMasterPassword() {
     showToast(t('toastPassChanged'));
 }
 
+// 密碼學拒絕取樣 (Rejection Sampling) - 消除取模偏差
 function generatePassword() {
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~|{}[]:;?><,./-=";
     const charLen = chars.length;
@@ -262,6 +278,12 @@ function generatePassword() {
 }
 
 async function addEntry() {
+    // 📊 記憶體用量監測：上限 100 條項目
+    if (window.vaultData.length >= 100) {
+        alert(t('alertCapacityLimit'));
+        return;
+    }
+
     const site = document.getElementById('site-name').value;
     const user = document.getElementById('site-user').value;
     const pass = document.getElementById('site-pass').value;
@@ -344,6 +366,7 @@ function renderList() {
         const btnGroup = el('div', '', 'item-actions');
         
         const viewBtn = el('button', t('actionView'));
+        viewBtn.setAttribute('aria-label', `顯示 ${item.site} 的密碼`);
         viewBtn.addEventListener('click', () => {
             const isMasked = passDisplay.textContent === '••••••••';
             passDisplay.textContent = isMasked ? item.pass : '••••••••';
@@ -351,9 +374,11 @@ function renderList() {
         });
 
         const copyBtn = el('button', t('actionCopy'));
+        copyBtn.setAttribute('aria-label', `複製 ${item.site} 的密碼`);
         copyBtn.addEventListener('click', () => copyToClipboard(item.pass));
         
         const delBtn = el('button', t('actionDelete'), 'btn-danger');
+        delBtn.setAttribute('aria-label', `刪除 ${item.site} 的憑證`);
         delBtn.addEventListener('click', () => deleteEntry(item.id));
 
         btnGroup.append(viewBtn, " ", copyBtn, " ", delBtn);
@@ -414,6 +439,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('import-file').addEventListener('change', updateFileName);
     document.getElementById('btn-import').addEventListener('click', importData);
 
+    // ⌨️ 鍵盤支援：主密碼框 Enter 鍵直接解鎖
+    document.getElementById('master-key').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') unlockVault();
+    });
+
     window.addEventListener('mousemove', resetTimer);
     window.addEventListener('keydown', resetTimer);
 
@@ -424,7 +454,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setLanguage(currentLang);
-
-    // 🌟 核心修正：載入完成時強制鎖定，隱藏下方內容
     lockVault();
 });
