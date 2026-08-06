@@ -245,7 +245,6 @@ async function changeMasterPassword() {
     showToast(t('toastPassChanged'));
 }
 
-// 密碼學拒絕取樣 (Rejection Sampling) - 消除取模偏差
 function generatePassword() {
     const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+~|{}[]:;?><,./-=";
     const charLen = chars.length;
@@ -400,7 +399,7 @@ function importData() {
     reader.readAsText(fileInput.files[0]);
 }
 
-// 綁定事件監聽器 - 嚴格遵守 CSP
+// 綁定事件監聽器與初始化
 document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-zh').addEventListener('click', () => setLanguage('zh'));
     document.getElementById('btn-en').addEventListener('click', () => setLanguage('en'));
@@ -425,4 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     setLanguage(currentLang);
+
+    // 🌟 核心修正：載入完成時強制鎖定，隱藏下方內容
+    lockVault();
 });
