@@ -34,7 +34,7 @@ h1 { margin: 0; font-size: 1.8rem; letter-spacing: -0.5px; }
 .lock-btn { background: transparent; border: 1px solid var(--danger-color); color: var(--danger-color); padding: 4px 12px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; }
 .lock-btn:hover { background: var(--danger-color); color: #fff; }
 
-.card { background: var(--card-bg); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+.card { background: var(--card-bg); padding: 24px; border-radius: 12px; border: 1px solid var(--border-color); margin-bottom: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.3); transition: background 0.3s ease; }
 .notice-card { border-left: 4px solid var(--accent-color); background: rgba(56, 189, 248, 0.05); }
 
 input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid var(--border-color); background: #0b0f19; color: #fff; box-sizing: border-box; font-size: 0.95rem; }
