@@ -1,4 +1,4 @@
-# 🔒 Safe Offline (離線守密) v2.1
+# 🔒 Safe Offline (離線守密) 
 
 > **純本地 AES-GCM 加密離線密碼保險箱 | Pure Local AES-GCM Encrypted Offline Password Vault**  
 > *離線守密 ‧ 存在你手 (Safe Offline · Yours Alone)*
