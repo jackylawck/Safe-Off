@@ -3,6 +3,7 @@
 
     const i18n = {
         zh: {
+            appTitle: "🔒 Safe Offline (離線守密)",
             slogan: "離線守密 ‧ 存在你手",
             unlockTitle: "解鎖保險箱",
             masterKeyPlaceholder: "輸入主密碼（請務必牢記，遺失無法復原）",
@@ -18,7 +19,7 @@
             siteUserPlaceholder: "帳號 / Email",
             sitePassPlaceholder: "密碼",
             siteUrlPlaceholder: "連結 (選填)",
-            generateBtn: "生成強密碼",
+            generateBtn: "生成密碼",
             passLenLabel: "密碼長度",
             addBtn: "安全鎖入 Safe Offline",
             listTitle: "已儲存憑證",
@@ -36,7 +37,7 @@
             noticePoint3: "自動鎖定：為防範窺探，閒置 5 分鐘後將自動鎖定保險箱。",
             footerNotice: "純本地 AES-GCM 加密，資料零上雲。",
             statusUnlocked: "🔓 保險箱已解鎖",
-            lockBtn: "手動鎖定",
+            lockBtn: "手動鎖定 (Ctrl+L)",
             actionCopy: "複製",
             actionView: "顯示",
             actionHide: "隱藏",
@@ -67,6 +68,7 @@
             modalConfirm: "確認"
         },
         en: {
+            appTitle: "🔒 Safe Offline",
             slogan: "Safe Offline · Yours Alone",
             unlockTitle: "Unlock Vault",
             masterKeyPlaceholder: "Enter Master Password (Cannot be recovered)",
@@ -82,7 +84,7 @@
             siteUserPlaceholder: "Username / Email",
             sitePassPlaceholder: "Password",
             siteUrlPlaceholder: "URL (Optional)",
-            generateBtn: "Gen Password",
+            generateBtn: "Gen Pass",
             passLenLabel: "Length",
             addBtn: "Securely Save to Vault",
             listTitle: "Saved Credentials",
@@ -100,7 +102,7 @@
             noticePoint3: "Auto-Lock: Vault locks automatically after 5 minutes of inactivity.",
             footerNotice: "Pure Local AES-GCM Encryption. Zero Cloud Data.",
             statusUnlocked: "🔓 Vault Unlocked",
-            lockBtn: "Lock Vault",
+            lockBtn: "Lock Vault (Ctrl+L)",
             actionCopy: "Copy",
             actionView: "View",
             actionHide: "Hide",
@@ -174,6 +176,8 @@
                 overlay.setAttribute('aria-hidden', 'true');
                 btnConfirm.removeEventListener('click', onConfirm);
                 btnCancel.removeEventListener('click', onCancel);
+                overlay.removeEventListener('click', onOverlayClick);
+                window.removeEventListener('keydown', onEscKey);
             }
 
             function onConfirm() {
@@ -188,14 +192,26 @@
                 resolve({ confirmed: false });
             }
 
+            function onOverlayClick(e) {
+                if (e.target === overlay) onCancel();
+            }
+
+            function onEscKey(e) {
+                if (e.key === 'Escape') onCancel();
+            }
+
             btnConfirm.addEventListener('click', onConfirm);
             btnCancel.addEventListener('click', onCancel);
+            overlay.addEventListener('click', onOverlayClick);
+            window.addEventListener('keydown', onEscKey);
         });
     }
 
     function setLanguage(lang) {
         currentLang = lang;
         localStorage.setItem('safe_offline_lang', lang);
+        document.documentElement.lang = lang === 'zh' ? 'zh-HK' : 'en';
+
         document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
         document.getElementById('btn-en').classList.toggle('active', lang === 'en');
         
@@ -301,7 +317,7 @@
             currentKey = masterPass;
 
             authCard.style.transition = "background 0.2s ease";
-            authCard.style.background = "rgba(16, 185, 129, 0.25)";
+            authCard.style.background = "rgba(52, 211, 153, 0.25)";
             
             setTimeout(() => {
                 authCard.style.background = "";
@@ -533,6 +549,13 @@
         reader.readAsText(fileInput.files[0]);
     }
 
+    // 密碼框明文/掩碼快速切換助手
+    function togglePasswordInput(inputEl, btnEl) {
+        const isPass = inputEl.type === 'password';
+        inputEl.type = isPass ? 'text' : 'password';
+        btnEl.textContent = isPass ? '🔒' : '👁️';
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-zh').addEventListener('click', () => setLanguage('zh'));
         document.getElementById('btn-en').addEventListener('click', () => setLanguage('en'));
@@ -550,13 +573,22 @@
         document.getElementById('import-file').addEventListener('change', updateFileName);
         document.getElementById('btn-import').addEventListener('click', importData);
 
+        // 密碼明文/掩碼切換按鈕事件
+        const masterInput = document.getElementById('master-key');
+        const masterToggleBtn = document.getElementById('btn-toggle-master-pass');
+        masterToggleBtn.addEventListener('click', () => togglePasswordInput(masterInput, masterToggleBtn));
+
+        const siteInput = document.getElementById('site-pass');
+        const siteToggleBtn = document.getElementById('btn-toggle-site-pass');
+        siteToggleBtn.addEventListener('click', () => togglePasswordInput(siteInput, siteToggleBtn));
+
         const slider = document.getElementById('pass-len-slider');
         const sliderVal = document.getElementById('pass-len-val');
         slider.addEventListener('input', (e) => {
             sliderVal.textContent = e.target.value;
         });
 
-        document.getElementById('master-key').addEventListener('keydown', (e) => {
+        masterInput.addEventListener('keydown', (e) => {
             if (e.key === 'Enter') unlockVault();
         });
 
