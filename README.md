@@ -1,4 +1,4 @@
-# 🔒 Safe Offline (離線守密) 
+# 🔒 Safe Offline (離線守密) v1.0.0
 
 > **純本地 AES-GCM 加密離線密碼保險箱 | Pure Local AES-GCM Encrypted Offline Password Vault**  
 > *離線守密 ‧ 存在你手 (Safe Offline · Yours Alone)*
@@ -7,7 +7,7 @@
 [![Security-Zero Knowledge](https://img.shields.io/badge/Security-Zero--Knowledge-10b981?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![OWASP Standard](https://img.shields.io/badge/OWASP-600k_PBKDF2-orange?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![CSP Strict](https://img.shields.io/badge/CSP-Network_Isolated-purple?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
-[![WCAG Accessibility](https://img.shields.io/badge/Accessibility-ARIA_Ready-blue?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
+[![WCAG Accessibility](https://img.shields.io/badge/Accessibility-AAA_Compliant-blue?style=flat-square)](https://jackylawck.github.io/Safe-Off/)
 [![License-MIT](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
 
 [Live Demo 立即體驗](https://jackylawck.github.io/Safe-Off/) | [English](#english-documentation) | [繁體中文](#繁體中文說明)
@@ -21,20 +21,28 @@
 
 ---
 
-### ✨ 核心功能與安全升級特色 (v2.1)
+### ✨ 核心功能與安全架構特色 (v1.0.0)
 - 🔒 **零知識架構 (Zero-Knowledge Architecture)**：數據於本地採 **AES-GCM-256** 原生加密，主密碼（Master Password）從不寫入任何 Storage 或遠端伺服器。
 - 🛡️ **企業級嚴格 CSP 網絡隔離 (Strict CSP Isolation)**：
   - 徹底封鎖所有外部網絡連線 (`connect-src 'none'`)，杜絕任何潛在數據外洩。
   - 移除所有內聯腳本與樣式（零 `'unsafe-inline'`），完全消除 XSS 攻擊面。
   - 禁用 iframe 嵌入 (`frame-ancestors 'none'`)，有效防範點擊劫持 (Clickjacking)。
 - 🔑 **OWASP 2023 抗暴破標準**：PBKDF2 金鑰衍生提升至 **600,000 次疊代**，大幅增加 GPU 離線暴力破解成本。
-- 🎲 **密碼學拒絕取樣 (Rejection Sampling)**：強密碼生成演算法採用拒絕取樣機制，完全消除取模偏差 (Modulo Bias)，達致 100% 均等真隨機。
+- 🎲 **密碼學拒絕取樣 (Rejection Sampling)**：強密碼生成演算法採用拒絕取樣機制，完全消除取模偏差 (Modulo Bias)，支援 **12–32 位元** 動態長度調節。
+- 📦 **原子性匯入與快照防護 (Atomic Import & Snapshot)**：匯入備份檔時自動執行 JSON Schema 結構檢驗與試解密，並自動保存本地復原快照，避免損毀檔案覆蓋原有資料。
 - 📱 **PWA 漸進式 Web 應用**：支援 iOS / Android 安裝至手機主畫面，**完全斷網（飛航模式）**下亦可暢順開啟與解密。
-- ♿ **無障礙設計與體驗優化 (WCAG & Usability)**：完整支援鍵盤快捷操作（Enter 鍵解鎖）、解鎖視覺狀態反饋，並補齊 ARIA 標籤。
+- ♿ **無障礙設計與體驗打磨 (WCAG 2.1 AAA & Usability)**：
+  - 完整支援 `:focus-visible` 鍵盤焦點環、Enter 鍵快速解鎖與 `Ctrl + L` / `Cmd + L` 一鍵鎖定。
+  - 主密碼與憑證密碼支援明文/掩碼切換（👁️）。
+  - 自訂無阻斷對話框（Custom Modal）取代原生 alert/confirm，操作流暢不中斷。
 
 ---
 
-### ⚖️ 合規與風險管治聲明 (Compliance & Governance Statement)
+### ⚖️ 合規與風險管治聲明 (Compliance & Governance)
+
+詳細架構與法規對照報告請參閱 `docs/` 目錄：
+* [`docs/PRIVACY_COMPLIANCE.md`](./docs/PRIVACY_COMPLIANCE.md)：數據隱私與法律合規聲明 (GDPR / PDPO)。
+* [`docs/SECURITY_ARCHITECTURE.md`](./docs/SECURITY_ARCHITECTURE.md)：密碼學規格與資安架構說明 (ISO 27001 / OWASP)。
 
 1. **數據主權與數據最小化 (Data Sovereignty & Minimization)**：
    本系統遵循 **GDPR Art. 25 (Privacy by Design and by Default)** 原則。本應用程式不使用 Cookie、不進行追蹤統計（No Analytics）、亦不設任何遠端日誌（No Remote Logging）。使用者擁有數據的 100% 完全控制權與處分權。
@@ -56,20 +64,28 @@ In an era of increasing third-party data breaches and cloud security vulnerabili
 
 ---
 
-### ✨ Key Features & Security Enhancements (v2.1)
+### ✨ Key Features & Security Enhancements (v1.0.0)
 - 🔒 **Zero-Knowledge Architecture**: All credentials are encrypted locally via native **AES-GCM-256**. The Master Password is never written to disk or sent to any server.
 - 🛡️ **Financial-Grade Strict CSP**:
   - Total network isolation via Content Security Policy (`connect-src 'none'`).
   - No inline scripts or styles (Zero `'unsafe-inline'`), eliminating XSS attack vectors.
   - Anti-Clickjacking enforcement (`frame-ancestors 'none'`).
 - 🔑 **OWASP 2023 Standard**: Key derivation powered by **PBKDF2 with 600,000 iterations**, exponentially raising GPU brute-force costs.
-- 🎲 **Cryptographic Rejection Sampling**: Password generation uses rejection sampling to eliminate modulo bias for true uniform randomness.
-- 📱 **PWA Support**: Fully installable on iOS and Android. Works 100% in **Airplane Mode**.
-- ♿ **Accessibility & UX**: Keyboard shortcuts (Enter key unlock), unlock visual state feedback, and complete ARIA accessibility tag support.
+- 🎲 **Cryptographic Rejection Sampling**: Generates passwords (12–32 chars) without modulo bias for true uniform randomness.
+- 📦 **Atomic Import & Snapshot**: Validates JSON schema and performs trial decryption before overwriting data, with automatic local snapshot recovery.
+- 📱 **PWA & Offline-First**: Fully installable on iOS, Android, and Desktop. Works 100% in **Airplane Mode**.
+- ♿ **Accessibility & Refined UX (WCAG 2.1 AAA)**:
+  - Supports `:focus-visible` keyboard navigation, Enter key unlock, and `Ctrl + L` / `Cmd + L` hotkey locking.
+  - Password visibility toggles (👁️) for both master and entry passwords.
+  - Custom non-blocking modal dialogs replace native alerts for seamless workflows.
 
 ---
 
-### ⚖️ Compliance & Legal Disclaimer
+### ⚖️ Compliance & Governance Documentation
+
+For complete technical and regulatory specifications, see the `docs/` folder:
+* [`docs/PRIVACY_COMPLIANCE.md`](./docs/PRIVACY_COMPLIANCE.md): Privacy and regulatory compliance alignment (GDPR / PDPO).
+* [`docs/SECURITY_ARCHITECTURE.md`](./docs/SECURITY_ARCHITECTURE.md): Cryptographic primitives and security specifications (ISO 27001 / OWASP).
 
 1. **Data Sovereignty & Privacy-by-Design**:
    This application fully aligns with **GDPR Art. 25 (Privacy by Design & Default)**. It uses no cookies, performs zero telemetry/analytics, and maintains zero server logs. Users retain 100% data sovereignty and control.
