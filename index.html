@@ -2,46 +2,37 @@
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <!-- Google Search Console 擁有權驗證 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="google-site-verification" content="JZ5UohX-CcP_fQV0_DI9VadkKY4ZoTTkUifL88-fIcY" />
 
-    <!-- 中英文雙語 SEO 標題 (Title) -->
     <title>Safe Offline (離線守密) - 純本地 AES-GCM 加密密碼保險箱 | Pure Local Encrypted Password Vault</title>
     
-    <!-- 🌟 公開摘要：徹底移除個人姓名，專注技術規格與資安亮點 🌟 -->
     <meta name="description" content="Safe Offline 離線守密：採原生 AES-GCM-256 加密與 OWASP 60 萬次 PBKDF2 標準，純本地儲存、零上雲傳輸。Zero-knowledge local password vault with AES-GCM-256 & OWASP 600k PBKDF2 standard. Pure local storage, zero cloud risk.">
     <meta name="keywords" content="Safe Offline, 離線守密, 離線密碼庫, AES-GCM加密, OWASP, PWA, 零知識架構, 本地密碼管理器, Password Vault, Privacy by Design">
     
-    <!-- 機器與演算法專用標籤（保留後台作者識別） -->
     <meta name="author" content="羅子淇 (Jacky Law)">
     <meta name="robots" content="index, follow">
 
-    <!-- Canonical 規範網址 -->
     <link rel="canonical" href="https://jackylawck.github.io/Safe-Off/" />
 
-    <!-- Open Graph (OG) 標籤 - 社群分享卡片（純技術描述） -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jackylawck.github.io/Safe-Off/" />
     <meta property="og:title" content="Safe Offline (離線守密) - 純本地加密密碼保險箱" />
-    <meta property="og:description" content="零知識架構、數據零上雲，採 AES-GCM-256 與 OWASP 60 萬次 PBKDF2 標準。支援 PWA 斷網使用，完全掌握數據主權。Pure local AES-GCM encrypted vault with zero cloud transmission." />
+    <meta property="og:description" content="零知識架構、數據零上雲，採 AES-GCM-256 與 OWASP 60 萬次 PBKDF2 標準。支援 PWA 斷網使用，完全掌握數據主權。" />
     <meta property="og:image" content="https://jackylawck.github.io/Safe-Off/icon-512.png" />
     <meta property="og:site_name" content="Safe Offline" />
     <meta property="og:locale" content="zh_HK" />
     <meta property="og:locale:alternate" content="en_US" />
 
-    <!-- Twitter Card 標籤 - X (Twitter) 分享預覽（純技術描述） -->
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:url" content="https://jackylawck.github.io/Safe-Off/" />
     <meta name="twitter:title" content="Safe Offline (離線守密) - Local Password Vault" />
-    <meta name="twitter:description" content="Pure Local AES-GCM Encrypted Offline Password Vault with Zero Cloud Transmission & Zero Knowledge Architecture." />
+    <meta name="twitter:description" content="Pure Local AES-GCM Encrypted Offline Password Vault with Zero Cloud Transmission." />
     <meta name="twitter:image" content="https://jackylawck.github.io/Safe-Off/icon-512.png" />
 
-    <!-- 企業級嚴格 CSP：無 unsafe-inline、網絡隔離、防 Clickjacking -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; frame-ancestors 'none';">
+    <!-- 補齊 font-src 與完整資源限制 -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; connect-src 'none'; img-src 'self' data:; frame-ancestors 'none';">
     
-    <!-- PWA 標籤與圖示設定 -->
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./icon-512.png">
@@ -51,18 +42,16 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Safe Offline">
     
-    <!-- 引入外部 CSS 與 JS -->
     <link rel="stylesheet" href="./style.css">
     <script src="./app.js" defer></script>
 
-    <!-- 🌟 Schema.org 結構化資料：只給搜尋引擎演算法爬蟲讀取，建立作者關聯 🌟 -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
       "name": "Safe Offline (離線守密)",
       "url": "https://jackylawck.github.io/Safe-Off/",
-      "description": "純本地 AES-GCM 加密離線密碼保險箱，零上雲傳輸，遵守 OWASP 標準與 GDPR 原生隱私規範。Pure local AES-GCM encrypted offline password vault with zero cloud transmission.",
+      "description": "純本地 AES-GCM 加密離線密碼保險箱，零上雲傳輸，遵守 OWASP 標準與 GDPR 原生隱私規範。",
       "applicationCategory": "SecurityApplication",
       "operatingSystem": "All",
       "browserRequirements": "Requires Web Crypto API and HTML5 support",
@@ -95,7 +84,7 @@
         </div>
 
         <header>
-            <h1>🔒 Safe Offline</h1>
+            <h1 data-i18n="appTitle">🔒 Safe Offline</h1>
             <p class="slogan" data-i18n="slogan"></p>
         </header>
 
@@ -108,10 +97,12 @@
             </ul>
         </div>
         
+        <!-- 解鎖卡片（含主密碼明文切換） -->
         <div class="card" id="auth-card">
             <h3 data-i18n="unlockTitle"></h3>
-            <div style="position:relative;">
-                <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder" aria-label="主密碼輸入框">
+            <div class="flex-row">
+                <input type="password" id="master-key" data-i18n-placeholder="masterKeyPlaceholder" aria-label="主密碼輸入框" autocomplete="current-password">
+                <button type="button" class="secondary-btn" style="width: 70px; margin: 8px 0;" id="btn-toggle-master-pass" aria-label="切換顯示主密碼">👁️</button>
             </div>
             <button class="primary-btn" id="unlock-btn" data-i18n="unlockBtn" aria-label="解鎖保險箱"></button>
             
@@ -124,36 +115,48 @@
             </details>
         </div>
 
+        <!-- 保險箱主要操作區 -->
         <div id="vault-content" style="display: none;">
             <div class="status-bar">
                 <span class="status-text" data-i18n="statusUnlocked"></span>
-                <button class="lock-btn" id="btn-lock" data-i18n="lockBtn" aria-label="手動鎖定保險箱"></button>
+                <button class="lock-btn" id="btn-lock" data-i18n="lockBtn" aria-label="手動鎖定保險箱 (快捷鍵 Ctrl+L)"></button>
             </div>
 
+            <!-- 新增憑證區塊 -->
             <div class="card">
                 <h3 data-i18n="addTitle"></h3>
                 <input type="text" id="site-name" data-i18n-placeholder="siteNamePlaceholder" aria-label="服務名稱">
-                <input type="text" id="site-user" data-i18n-placeholder="siteUserPlaceholder" aria-label="帳號或電郵">
+                <input type="text" id="site-user" data-i18n-placeholder="siteUserPlaceholder" aria-label="帳號或電郵" autocomplete="username">
+                
                 <div class="flex-row">
-                    <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder" aria-label="密碼">
-                    <button class="secondary-btn" style="width:120px;" id="btn-gen-pass" data-i18n="generateBtn" aria-label="自動生成強密碼"></button>
+                    <input type="password" id="site-pass" data-i18n-placeholder="sitePassPlaceholder" aria-label="密碼" autocomplete="new-password">
+                    <button type="button" class="secondary-btn" style="width: 50px; margin: 8px 0;" id="btn-toggle-site-pass" aria-label="切換顯示輸入密碼">👁️</button>
+                    <button type="button" class="secondary-btn" style="width: 120px; margin: 8px 0;" id="btn-gen-pass" data-i18n="generateBtn" aria-label="生成隨機強密碼"></button>
                 </div>
+                
+                <div class="pass-gen-controls">
+                    <label for="pass-len-slider"><span data-i18n="passLenLabel"></span>: <span id="pass-len-val">16</span></label>
+                    <input type="range" id="pass-len-slider" min="12" max="32" value="16" aria-label="密碼長度調節">
+                </div>
+
                 <input type="url" id="site-url" data-i18n-placeholder="siteUrlPlaceholder" aria-label="網站連結">
                 <button class="primary-btn" id="btn-add-entry" data-i18n="addBtn" aria-label="儲存憑證"></button>
             </div>
 
+            <!-- 憑證清單區塊 -->
             <div class="card">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
                     <h3 data-i18n="listTitle" style="margin:0;"></h3>
-                    <input type="text" id="search-input" data-i18n-placeholder="searchPlaceholder" style="width: 200px; padding: 6px 12px; margin:0;" aria-label="搜尋憑證">
+                    <input type="search" id="search-input" data-i18n-placeholder="searchPlaceholder" style="max-width: 200px; padding: 6px 12px; margin:0;" aria-label="搜尋憑證">
                 </div>
                 <div id="pass-list" style="margin-top: 15px;"></div>
             </div>
 
+            <!-- 備份與管理區塊 -->
             <div class="card">
                 <h3 data-i18n="backupTitle"></h3>
                 <button class="secondary-btn" id="btn-change-pass" data-i18n="changePassBtn" style="margin-bottom: 12px;" aria-label="修改主密碼"></button>
-                <button class="primary-btn" id="btn-export" data-i18n="exportBtn" style="margin-bottom: 15px;" aria-label="匯出加密備份檔"></button>
+                <button class="primary-btn" id="btn-export" data-i18n="exportBtn" style="margin-bottom: 15px;" aria-label="安全匯出加密備份檔"></button>
                 
                 <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 15px 0;">
                 
@@ -162,11 +165,25 @@
                     <label for="import-file" class="file-upload-label" id="file-label" data-i18n="chooseFileBtn"></label>
                     <input type="file" id="import-file" accept=".json" aria-label="選擇匯入檔案">
                 </div>
-                <button class="primary-btn" id="btn-import" data-i18n="importBtn" aria-label="匯入備份資料"></button>
+                <button class="primary-btn" id="btn-import" data-i18n="importBtn" aria-label="校驗並匯入備份資料"></button>
             </div>
         </div>
 
         <p class="notice-text" data-i18n="footerNotice"></p>
+    </div>
+
+    <!-- 自訂無阻斷對話框 (支援點擊外部或 ESC 關閉) -->
+    <div id="custom-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3 id="modal-title" style="margin-top:0;"></h3>
+            <p id="modal-desc" style="color:var(--text-sub); font-size:0.9rem;"></p>
+            <input type="password" id="modal-input" style="display:none;" aria-label="驗證輸入">
+            <input type="password" id="modal-input-confirm" style="display:none; margin-top:8px;" aria-label="確認輸入">
+            <div class="modal-actions">
+                <button class="secondary-btn" id="modal-btn-cancel" data-i18n="modalCancel"></button>
+                <button class="primary-btn" id="modal-btn-confirm" data-i18n="modalConfirm"></button>
+            </div>
+        </div>
     </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
